@@ -1,0 +1,126 @@
+You are given a string containing lowercase letters and digits. Each character has a mirror counterpart:
+
+Digits: 0↔9, 1↔8, 2↔7, 3↔6, 4↔5
+
+Letters: a↔z, b↔y, c↔x, …
+
+The task is to calculate the Mirror Frequency Distance: the sum of absolute differences between the frequency of each character and its mirror counterpart.
+
+Where your thinking went wrong
+You initially focused on numeric differences (like 0–9 = 9, 1–8 = 7), but the problem is not about arithmetic values.
+
+The essence is comparing frequency counts, not digit values.
+
+This caused confusion in your earlier calculation (you added 9 instead of checking frequency balance).
+
+How you improved
+You shifted focus from “value difference” to frequency mismatch.
+
+You built a frequency ledger (unordered_map) to store counts.
+
+You mapped each character to its counterpart and checked equilibrium.
+
+You avoided double-counting by marking visited pairs.
+
+Quick Revision Hook
+Think of it as:
+
+Ledger → store counts
+
+Counterpart → find mirror
+
+Mismatch → abs(freq[c] – freq[m])
+
+Sum → total distance
+
+
+class Solution {
+public:
+    int mirrorFrequency(string s) {
+        unordered_map<char, int> freq;
+        // build freq table
+        for (char c : s) {
+            freq[c]++;
+        }
+        int dist = 0;
+        unordered_set<char> vst;
+
+        // traverse freq table
+
+        for (auto& p : freq) {
+            char c = p.first;
+            if (vst.count(c))
+                continue;
+
+            char m; // counterpart
+
+            if (isdigit(c)) {
+                m = '0' + ('9' - c);
+            } else if (isalpha(c)) {
+                m = 'z' - (c - 'a');
+            } else {
+                continue;
+            }
+            int fc = freq[c];
+            int fm = freq.count(m) ? freq[m] : 0;
+
+            dist += abs(fc - fm);
+
+            vst.insert(c);
+            vst.insert(m);
+        }
+        return dist;
+    }
+};
+Input: s = "ab1z9"
+
+Output: 3
+
+Explanation:
+
+For every mirror pair:
+
+c	m	freq(c)	freq(m)	|freq(c) - freq(m)|
+a	z	1	1	0
+b	y	1	0	1
+1	8	1	0	1
+9	0	1	0	1
+Thus, the answer is 0 + 1 + 1 + 1 = 3.
+
+Example 2:
+
+Input: s = "4m7n"
+
+Output: 2
+
+Explanation:
+
+c	m	freq(c)	freq(m)	|freq(c) - freq(m)|
+4	5	1	0	1
+m	n	1	1	0
+7	2	1	0	1
+Thus, the answer is 1 + 0 + 1 = 2.​​​
+
+
+is it 2 pointer pattern approach?
+Good question — this problem is not really a two‑pointer pattern.
+
+Here’s why:
+
+In a classic two‑pointer approach, you place one pointer at the start and one at the end, then move them inward to compare or process elements (like in palindrome checking, sorted array problems, or sliding window variants).
+
+In Mirror Frequency Distance, you don’t need to traverse from both ends simultaneously. Instead, you build a frequency ledger (unordered_map) and then compare each character with its mirror counterpart.
+
+The comparison is based on frequency mismatch, not positional symmetry. So the two‑pointer technique isn’t necessary here.
+
+👉 Think of this as a hashmap + mirror mapping problem, not a two‑pointer one.
+
+✨ Quick revision hook:
+
+Two‑pointer = positional symmetry (start vs end).
+
+Mirror Frequency Distance = frequency symmetry (count vs mirror count).
+
+So, if you’re revising patterns:
+
+Put this problem under “Hashmap + mapping” category, not under two‑pointer.​​​​
